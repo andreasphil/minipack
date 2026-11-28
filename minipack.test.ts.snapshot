@@ -1,0 +1,179 @@
+exports[`bundling packages (npm layout) > inlines dependencies but keeps vendored packages and the names they provide external 1`] = `
+[
+  "package.json",
+  "vendor/fake-vue@3.0.0/LICENSE",
+  "vendor/fake-vue@3.0.0/dist/browser.js",
+  "vendor/minipack.json",
+  "vendor/widget@4.0.0/LICENSE",
+  "vendor/widget@4.0.0/index.js",
+  "vendor/widget@4.0.0/licenses/@scope/helper/LICENSE"
+]
+`;
+
+exports[`bundling packages (pnpm layout) > inlines dependencies but keeps vendored packages and the names they provide external 1`] = `
+[
+  "package.json",
+  "vendor/fake-vue@3.0.0/LICENSE",
+  "vendor/fake-vue@3.0.0/dist/browser.js",
+  "vendor/minipack.json",
+  "vendor/widget@4.0.0/LICENSE",
+  "vendor/widget@4.0.0/index.js",
+  "vendor/widget@4.0.0/licenses/@scope/helper/LICENSE"
+]
+`;
+
+exports[`vendoring packages (npm layout) > copies entries, extra files and licenses into versioned folders 1`] = `
+[
+  "vendored fake-vue@3.0.0",
+  "vendored @scope/styles@1.0.0",
+  "vendored @scope/plugin@2.0.0",
+  "updated index.html",
+  "updated style/style.css"
+]
+`;
+
+exports[`vendoring packages (npm layout) > copies entries, extra files and licenses into versioned folders 2`] = `
+[
+  "index.html",
+  "package.json",
+  "style/style.css",
+  "vendor/@scope/plugin@2.0.0/LICENSE",
+  "vendor/@scope/plugin@2.0.0/mod.js",
+  "vendor/@scope/styles@1.0.0/LICENSE",
+  "vendor/@scope/styles@1.0.0/dist/extra.css",
+  "vendor/@scope/styles@1.0.0/dist/style.css",
+  "vendor/fake-vue@3.0.0/LICENSE",
+  "vendor/fake-vue@3.0.0/dist/browser.js",
+  "vendor/minipack.json"
+]
+`;
+
+exports[`vendoring packages (npm layout) > copies entries, extra files and licenses into versioned folders 3`] = `
+{
+  "packages": {
+    "@scope/plugin": {
+      "version": "2.0.0",
+      "license": "MIT",
+      "dir": "@scope/plugin@2.0.0",
+      "import": "mod.js",
+      "hash": "746e70154dd66d5a"
+    },
+    "@scope/styles": {
+      "version": "1.0.0",
+      "license": "MIT",
+      "dir": "@scope/styles@1.0.0",
+      "import": null,
+      "hash": "fb82641b1f8481b3"
+    },
+    "fake-vue": {
+      "version": "3.0.0",
+      "license": "MIT",
+      "dir": "fake-vue@3.0.0",
+      "import": "dist/browser.js",
+      "hash": "b15dfef95def2f92"
+    }
+  }
+}
+`;
+
+exports[`vendoring packages (npm layout) > copies entries, extra files and licenses into versioned folders 4`] = `
+<!doctype html>
+<html>
+  <head>
+    <script type="importmap">
+      {
+        "imports": {
+          "app": "./app.js",
+          "@fake/reactivity": "./vendor/fake-vue@3.0.0/dist/browser.js",
+          "@scope/plugin": "./vendor/@scope/plugin@2.0.0/mod.js",
+          "fake-vue": "./vendor/fake-vue@3.0.0/dist/browser.js"
+        }
+      }
+    </script>
+  </head>
+</html>
+
+`;
+
+exports[`vendoring packages (npm layout) > copies entries, extra files and licenses into versioned folders 5`] = `
+@import "../vendor/@scope/styles@1.0.0/dist/style.css";
+
+`;
+
+exports[`vendoring packages (pnpm layout) > copies entries, extra files and licenses into versioned folders 1`] = `
+[
+  "vendored fake-vue@3.0.0",
+  "vendored @scope/styles@1.0.0",
+  "vendored @scope/plugin@2.0.0",
+  "updated index.html",
+  "updated style/style.css"
+]
+`;
+
+exports[`vendoring packages (pnpm layout) > copies entries, extra files and licenses into versioned folders 2`] = `
+[
+  "index.html",
+  "package.json",
+  "style/style.css",
+  "vendor/@scope/plugin@2.0.0/LICENSE",
+  "vendor/@scope/plugin@2.0.0/mod.js",
+  "vendor/@scope/styles@1.0.0/LICENSE",
+  "vendor/@scope/styles@1.0.0/dist/extra.css",
+  "vendor/@scope/styles@1.0.0/dist/style.css",
+  "vendor/fake-vue@3.0.0/LICENSE",
+  "vendor/fake-vue@3.0.0/dist/browser.js",
+  "vendor/minipack.json"
+]
+`;
+
+exports[`vendoring packages (pnpm layout) > copies entries, extra files and licenses into versioned folders 3`] = `
+{
+  "packages": {
+    "@scope/plugin": {
+      "version": "2.0.0",
+      "license": "MIT",
+      "dir": "@scope/plugin@2.0.0",
+      "import": "mod.js",
+      "hash": "746e70154dd66d5a"
+    },
+    "@scope/styles": {
+      "version": "1.0.0",
+      "license": "MIT",
+      "dir": "@scope/styles@1.0.0",
+      "import": null,
+      "hash": "fb82641b1f8481b3"
+    },
+    "fake-vue": {
+      "version": "3.0.0",
+      "license": "MIT",
+      "dir": "fake-vue@3.0.0",
+      "import": "dist/browser.js",
+      "hash": "b15dfef95def2f92"
+    }
+  }
+}
+`;
+
+exports[`vendoring packages (pnpm layout) > copies entries, extra files and licenses into versioned folders 4`] = `
+<!doctype html>
+<html>
+  <head>
+    <script type="importmap">
+      {
+        "imports": {
+          "app": "./app.js",
+          "@fake/reactivity": "./vendor/fake-vue@3.0.0/dist/browser.js",
+          "@scope/plugin": "./vendor/@scope/plugin@2.0.0/mod.js",
+          "fake-vue": "./vendor/fake-vue@3.0.0/dist/browser.js"
+        }
+      }
+    </script>
+  </head>
+</html>
+
+`;
+
+exports[`vendoring packages (pnpm layout) > copies entries, extra files and licenses into versioned folders 5`] = `
+@import "../vendor/@scope/styles@1.0.0/dist/style.css";
+
+`;

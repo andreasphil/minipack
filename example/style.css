@@ -1,0 +1,17 @@
+@import "./vendor/modern-normalize@3.0.1/modern-normalize.css";
+
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem auto;
+  max-width: 40rem;
+}
+
+.tooltip {
+  background: #222;
+  border-radius: 0.25rem;
+  color: #fff;
+  left: 0;
+  padding: 0.25rem 0.5rem;
+  position: absolute;
+  top: 0;
+}

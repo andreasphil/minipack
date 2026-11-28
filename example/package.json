@@ -1,0 +1,29 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "minipack"
+  },
+  "devDependencies": {
+    "@andreasphil/js-inverted-index": "github:andreasphil/js-inverted-index#v1.8.0",
+    "@floating-ui/dom": "1.8.0",
+    "@vueuse/core": "15.1.0",
+    "esbuild": "0.28.2",
+    "minipack": "link:..",
+    "modern-normalize": "3.0.1",
+    "vue": "3.5.46"
+  },
+  "minipack": {
+    "references": ["index.html", "style.css"],
+    "packages": {
+      "vue": {
+        "import": "dist/vue.esm-browser.prod.js",
+        "provides": ["@vue/runtime-dom", "@vue/runtime-core", "@vue/reactivity"]
+      },
+      "@vueuse/core": { "bundle": true },
+      "@floating-ui/dom": { "bundle": true },
+      "@andreasphil/js-inverted-index": {},
+      "modern-normalize": { "files": ["modern-normalize.css"] }
+    }
+  }
+}

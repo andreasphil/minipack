@@ -1,0 +1,58 @@
+{
+  "packages": {
+    "@andreasphil/js-inverted-index": {
+      "version": "1.8.0",
+      "license": "MIT",
+      "dir": "@andreasphil/js-inverted-index@1.8.0",
+      "import": "dist/invertedIndex.js",
+      "hash": "470df7bc382b444e"
+    },
+    "@floating-ui/dom": {
+      "version": "1.8.0",
+      "license": "MIT",
+      "dir": "@floating-ui/dom@1.8.0",
+      "import": "index.js",
+      "hash": "8ee5921e6701b18a",
+      "bundled": [
+        {
+          "name": "@floating-ui/core",
+          "version": "1.8.0",
+          "path": "node_modules/.pnpm/@floating-ui+core@1.8.0/node_modules/@floating-ui/core"
+        },
+        {
+          "name": "@floating-ui/utils",
+          "version": "0.2.12",
+          "path": "node_modules/.pnpm/@floating-ui+utils@0.2.12/node_modules/@floating-ui/utils"
+        }
+      ]
+    },
+    "@vueuse/core": {
+      "version": "15.1.0",
+      "license": "MIT",
+      "dir": "@vueuse/core@15.1.0",
+      "import": "index.js",
+      "hash": "c817e861260a617f",
+      "bundled": [
+        {
+          "name": "@vueuse/shared",
+          "version": "15.1.0",
+          "path": "node_modules/.pnpm/@vueuse+shared@15.1.0_vue@3.5.46/node_modules/@vueuse/shared"
+        }
+      ]
+    },
+    "modern-normalize": {
+      "version": "3.0.1",
+      "license": "MIT",
+      "dir": "modern-normalize@3.0.1",
+      "import": null,
+      "hash": "38f6805a2f7df5e3"
+    },
+    "vue": {
+      "version": "3.5.46",
+      "license": "MIT",
+      "dir": "vue@3.5.46",
+      "import": "dist/vue.esm-browser.prod.js",
+      "hash": "ebdf04e6ad8c479a"
+    }
+  }
+}

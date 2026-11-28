@@ -1,107 +1,87 @@
-<h1 align="center">
-  Minipack 🦔
-</h1>
+# Minipack 🦔
 
-<p align="center">
-  <strong>Utilities for managing dependencies without build tools</strong>
-</p>
+**Vendor npm packages for web apps without build tools**
 
-> [!NOTE]
->
-> Work in progress. Things are most certainly incomplete and/or broken, and will definitely change.
-
-Minipack is a lightweight bash script designed to download, unpack, and manage dependencies from various sources like npm, GitHub, and tarball URLs. It simplifies handling vendor dependencies by automating extraction, organization, and cleanup tasks. It doesn't do anything complicated that you couldn't also do manually—it just makes it a bit more convenient.
-
-Minipack is meant for [small, self-contained web apps](https://github.com/andreasphil/unbuild) that work without bundling or other build processes.
-
-- ⛴️ Supports npm, GitHub, and generic tarball URLs
-- 📦 File extraction with configurable patterns
-- ✅ Simple but effective caching to avoid re-downloading existing dependencies
+- 📦 Copies the files you need into `vendor/<name>@<version>/`, always with their licenses
+- 🗺️ Keeps the import map in your HTML up to date, so `import { ref } from "vue"` works
+- 🧩 Bundles packages that need a bundler with esbuild, but keeps shared packages like Vue in a single copy
+- 🔍 Checks that every import in the vendored files resolves
+- 🤝 Leaves versions, lockfiles, types, and update tools like Renovate to npm or pnpm
 
 ## Installation
 
-Minipack depends on [fd](https://github.com/sharkdp/fd), [Gum](https://github.com/charmbracelet/gum), [httpie](https://github.com/httpie/cli), and [jq](https://github.com/jqlang/jq), so those need to be installed first:
+Minipack needs [Node](https://nodejs.org/) 26 or newer. For bundling, add [esbuild](https://esbuild.github.io/) to your project's `devDependencies`.
+
+Minipack is a single TypeScript file. Node doesn't run TypeScript from inside `node_modules`, so link a local clone:
 
 ```sh
-brew install fd gum httpie jq
+pnpm install --save-dev link:path/to/minipack
 ```
 
-You can use the [install script](./install) to initialize an auto-updating version of Minipack in the current working directory:
+Alternatively, copy [minipack.ts](./minipack.ts) into your project and run `./minipack.ts` instead of `minipack`.
 
-```sh
-/bin/bash -c "$(curl -fsSL https://github.com/andreasphil/minipack/raw/refs/heads/main/install)"
-```
+## How it works
 
-Alternatively, you can clone Minipack from GitHub:
+You install dependencies with your package manager as usual and keep `node_modules` out of version control. Minipack copies the configured files of each package from `node_modules` into `vendor/<name>@<version>/`. It always copies the package's license files too. For packages marked for bundling, esbuild builds a single file instead. Other vendored packages stay external in that bundle.
 
-```sh
-git clone https://github.com/andreasphil/minipack.git
-```
+Minipack then removes versions you no longer need and writes what it vendored to `vendor/minipack.json`. It updates the import map and any `vendor/<name>@<version>/` paths in the files you list. Finally, it checks that all imports in the vendored files resolve.
+
+You commit `vendor/`, so any static file server can run the app. You only need Node and `node_modules` when you change dependencies.
 
 ## Usage
 
-Minipack is a set of utilities you can import and compose in a script to describe your dependencies. This will produce a CLI tool which will manage those dependencies for you when run.
+Configure Minipack in your `package.json`:
 
-To get started, create a minimal Minipack script in your app folder. The name doesn't matter, let's call it `deps`:
-
-```bash
-# Make Minipack available in the current scope
-source path/to/minipack/pack
-
-# Add your dependencies below 👇
-# ...
+```jsonc
+{
+  "scripts": { "vendor": "minipack" },
+  "minipack": {
+    // Files where import maps and vendor paths are kept up to date
+    "references": ["index.html", "style.css"],
+    "packages": {
+      // Copy a specific file. "provides" adds more names for it to the import map
+      "vue": {
+        "import": "dist/vue.esm-browser.prod.js",
+        "provides": ["@vue/runtime-dom", "@vue/runtime-core", "@vue/reactivity"]
+      },
+      // Bundle with esbuild, for packages with dependencies or Node-isms
+      "@floating-ui/dom": { "bundle": true },
+      // Copy the entry from the package's "exports"
+      "@andreasphil/js-inverted-index": {},
+      // Copy extra files like CSS
+      "modern-normalize": { "files": ["modern-normalize.css"] }
+    }
+  }
+}
 ```
 
-Then make it executable and run:
+Add an empty `<script type="importmap"></script>` to your HTML. Reference other files like CSS by their path. Use any version as a placeholder. Minipack replaces it with the real one on the next run:
+
+```css
+@import "./vendor/modern-normalize@0/modern-normalize.css";
+```
+
+Then run Minipack:
 
 ```sh
-chmod +x deps
-./deps
+pnpm vendor                 # vendor packages and update references
+pnpm exec minipack --check  # change nothing, exit 1 if vendor/ is out of date
 ```
 
-### GitHub tags
+To update a package, install the new version with your package manager. Then run `pnpm vendor` again. The [example](./example) folder has a complete project.
 
-Downloads a repository at a specific tag from GitHub.
+## Development
 
-```bash
-# get_from_github <username/repository> <tag>
-get_from_github user/repo v1.0.0
-```
-
-### npm packages
-
-Resolves an npm specifier to a specific package version, and downloads it from npm. The package can be anything that you can `npm install`.
-
-```bash
-# get_from_npm <package>
-get_from_npm vue@latest
-```
-
-### Generic tarballs
-
-Downloads and unpacks any tarball. The identifier will be used for naming the output folder.
-
-```bash
-# get_tar <identifier> <url>
-get_tar example https://example.com/file.tar.gz
-```
-
-### Selecting files to keep
-
-In many cases, the downloaded dependency will include more files than you need. This can be annoying, so you can provide a glob as the last argument for each dependency. Minipack will only vendor files that match one of those globs.
-
-```bash
-# Please refer to the documentation of fd to learn more about possible patterns
-get_from_npm vue@latest "**/{*LICENSE*,dist/vue.esm-browser.js,dist/vue.esm-browser.prod.js}"
-```
-
-### Options
-
-You can configure Minipack with the following options:
-
-- `reload`: If enabled, will download all dependencies even if they already exist locally
-- `output: string`: Set where dependencies will be stored. Default: `vendor`
+Tools: [Node](https://nodejs.org/) ∙ [TypeScript](https://www.typescriptlang.org/) ∙ [pnpm](https://pnpm.io/) ∙ [Node's test runner](https://nodejs.org/en/learn/test-runner/introduction) ∙ [esbuild](https://esbuild.github.io/)
 
 ```sh
-deps --reload --out dependencies
+node --run typecheck  # type check
+node --run test       # run tests
+node --run test:e2e   # vendor the example project and check the result
 ```
+
+## Credits
+
+- Open source packages listed in [package.json](./package.json)
+
+Thanks 🙏
