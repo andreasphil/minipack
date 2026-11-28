@@ -1,6 +1,6 @@
 {
   "name": "minipack",
-  "version": "0.7.0",
+  "version": "0.6.0",
   "description": "Vendor npm packages for apps without build tools",
   "license": "MIT",
   "author": "Andreas Philippi",
