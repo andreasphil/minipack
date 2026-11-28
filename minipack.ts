@@ -11,12 +11,14 @@ import vm from "node:vm";
 
 // Types --------------------------------------------------
 
-type RawSpec = string | {
-  import?: string | false;
-  files?: string[];
-  bundle?: boolean | string;
-  provides?: string[];
-};
+type RawSpec =
+  | string
+  | {
+      import?: string | false;
+      files?: string[];
+      bundle?: boolean | string;
+      provides?: string[];
+    };
 
 type RawConfig = {
   out?: string;
@@ -226,7 +228,9 @@ async function copyLicenses(fromDir: string, toDir: string): Promise<number> {
   const licenses = entries.filter((e) => e.isFile() && LICENSE_FILE.test(e.name));
 
   await fs.mkdir(toDir, { recursive: true });
-  const copies = licenses.map((l) => fs.copyFile(path.join(fromDir, l.name), path.join(toDir, l.name)));
+  const copies = licenses.map((l) =>
+    fs.copyFile(path.join(fromDir, l.name), path.join(toDir, l.name)),
+  );
   await Promise.all(copies);
 
   return licenses.length;
@@ -272,7 +276,8 @@ export function packageOfInput(root: string, input: string) {
 
 async function bundle(pkg: Package, dest: string, externals: string[], root: string) {
   const esbuild = await loadEsbuild(root);
-  const entry = typeof pkg.spec.bundle === "string" ? path.join(pkg.dir, pkg.spec.bundle) : pkg.spec.name;
+  const entry =
+    typeof pkg.spec.bundle === "string" ? path.join(pkg.dir, pkg.spec.bundle) : pkg.spec.name;
 
   const result = await esbuild.build({
     absWorkingDir: root,
@@ -290,7 +295,9 @@ async function bundle(pkg: Package, dest: string, externals: string[], root: str
   });
 
   const inputs = Object.keys(result.metafile.inputs).map((i) => packageOfInput(root, i));
-  const included = new Map(inputs.filter((i) => i && i.dir !== pkg.dir).map((i) => [i!.name, i!.dir]));
+  const included = new Map(
+    inputs.filter((i) => i && i.dir !== pkg.dir).map((i) => [i!.name, i!.dir]),
+  );
 
   const duplicated = [...included.keys()].filter((name) => externals.includes(name));
   if (duplicated.length) {
@@ -335,7 +342,11 @@ async function buildPackage(config: Config, plan: Plan): Promise<BundledPackage[
 
 // References ---------------------------------------------
 
-export function rewriteVersions(text: string, out: string, plans: Pick<Plan, "pkg" | "dir">[]): string {
+export function rewriteVersions(
+  text: string,
+  out: string,
+  plans: Pick<Plan, "pkg" | "dir">[],
+): string {
   return plans.reduce((result, plan) => {
     const prefix = `${out}/${plan.pkg.spec.name}@`;
     const pattern = new RegExp(`(?<![\\w.-])${escapeRegExp(prefix)}[^/\\s"'\`)]+/`, "g");
@@ -384,7 +395,12 @@ export function updateImportMap(
   return html.slice(0, match.index) + replacement + html.slice(match.index + whole.length);
 }
 
-async function updateReferences(config: Config, plans: Plan[], check: boolean, log: (line: string) => void) {
+async function updateReferences(
+  config: Config,
+  plans: Plan[],
+  check: boolean,
+  log: (line: string) => void,
+) {
   for (const file of config.references) {
     const abs = path.join(config.root, file);
     const outDir = path.join(config.root, config.out);
@@ -480,7 +496,12 @@ async function bundledUnchanged(root: string, bundled: BundledPackage[] = []): P
   return (await Promise.all(checks)).every(Boolean);
 }
 
-async function planPackage(config: Config, pkg: Package, provided: Set<string>, previous: Manifest) {
+async function planPackage(
+  config: Config,
+  pkg: Package,
+  provided: Set<string>,
+  previous: Manifest,
+) {
   const externals = pkg.spec.bundle ? bundleExternals(pkg.spec, provided) : [];
   const dir = `${pkg.spec.name}@${pkg.version}`;
   const hash = hashOf(pkg, externals);
@@ -554,7 +575,9 @@ export async function sync(config: Config, options: SyncOptions = {}): Promise<S
   }
 
   const current = new Set(plans.map((p) => p.dir));
-  const stale = Object.values(previous.packages).map((e) => e.dir).filter((d) => !current.has(d));
+  const stale = Object.values(previous.packages)
+    .map((e) => e.dir)
+    .filter((d) => !current.has(d));
   stale.forEach((dir) => log(`${check ? "stale" : "removed"} ${dir}`));
   if (!check) await removeStale(outDir, stale);
 
@@ -592,7 +615,9 @@ function banner(text: string): void {
   const rule = "─".repeat(text.length + 4);
 
   console.log(`\n ${paint("magenta", `╭${rule}╮`)}`);
-  console.log(` ${paint("magenta", "│")}  ${paint("bold", text)}  ${paint("magenta", "│")}  ${paint("gray", FACE)}`);
+  console.log(
+    ` ${paint("magenta", "│")}  ${paint("bold", text)}  ${paint("magenta", "│")}  ${paint("gray", FACE)}`,
+  );
   console.log(` ${paint("magenta", `╰${rule}╯`)}\n`);
 }
 

@@ -73,8 +73,15 @@ async function link(root: string, from: string, to: string) {
 
 async function writePackage(root: string, layout: Layout, pkg: FakePackage) {
   const dir = packageDir(layout, pkg);
-  const manifest = { name: pkg.name, version: pkg.version, license: "MIT", type: "module", ...pkg.manifest };
-  const license: Record<string, string> = pkg.license === false ? {} : { LICENSE: `License of ${pkg.name}\n` };
+  const manifest = {
+    name: pkg.name,
+    version: pkg.version,
+    license: "MIT",
+    type: "module",
+    ...pkg.manifest,
+  };
+  const license: Record<string, string> =
+    pkg.license === false ? {} : { LICENSE: `License of ${pkg.name}\n` };
   const files = pkg.files ?? { "index.js": `export const name = "${pkg.name}";\n` };
 
   await writeFiles(path.join(root, dir), {
@@ -90,7 +97,11 @@ async function linkPnpmPackage(root: string, pkg: FakePackage, all: FakePackage[
 
   for (const name of pkg.dependencies ?? []) {
     const dep = all.find((p) => p.name === name)!;
-    await link(root, path.join(path.dirname(dir), ...(pkg.name.includes("/") ? [".."] : []), name), packageDir("pnpm", dep));
+    await link(
+      root,
+      path.join(path.dirname(dir), ...(pkg.name.includes("/") ? [".."] : []), name),
+      packageDir("pnpm", dep),
+    );
   }
 }
 
@@ -151,7 +162,11 @@ async function setConfig(root: string, minipack: unknown) {
 }
 
 function plan(name: string, version: string, entry?: string, provides: string[] = []) {
-  return { pkg: { spec: normalizeSpec(name, { provides }) } as never, dir: `${name}@${version}`, entry };
+  return {
+    pkg: { spec: normalizeSpec(name, { provides }) } as never,
+    dir: `${name}@${version}`,
+    entry,
+  };
 }
 
 // Fixtures -----------------------------------------------
@@ -170,7 +185,10 @@ const fakeVue: FakePackage = {
   name: "fake-vue",
   version: "3.0.0",
   files: { "dist/browser.js": "export const ref = (v) => ({ value: v });\n", "index.js": "" },
-  manifest: { peerDependencies: { typescript: "*" }, peerDependenciesMeta: { typescript: { optional: true } } },
+  manifest: {
+    peerDependencies: { typescript: "*" },
+    peerDependenciesMeta: { typescript: { optional: true } },
+  },
 };
 
 const fakeVueConfig = { import: "dist/browser.js", provides: ["@fake/reactivity"] };
@@ -186,7 +204,10 @@ const plugin: FakePackage = {
   name: "@scope/plugin",
   version: "2.0.0",
   files: { "mod.js": 'import { ref } from "fake-vue";\nexport const count = ref(0);\n' },
-  manifest: { exports: { ".": { types: "./mod.d.ts", import: "./mod.js" } }, peerDependencies: { "fake-vue": "^3" } },
+  manifest: {
+    exports: { ".": { types: "./mod.d.ts", import: "./mod.js" } },
+    peerDependencies: { "fake-vue": "^3" },
+  },
 };
 
 function basicProject(): FakeProject {
@@ -194,7 +215,11 @@ function basicProject(): FakeProject {
     packages: [fakeVue, cssOnly, plugin],
     minipack: {
       references: ["index.html", "style/style.css"],
-      packages: { "fake-vue": fakeVueConfig, "@scope/styles": { files: ["dist/*.css"] }, "@scope/plugin": {} },
+      packages: {
+        "fake-vue": fakeVueConfig,
+        "@scope/styles": { files: ["dist/*.css"] },
+        "@scope/plugin": {},
+      },
     },
     files: {
       "index.html": html({ app: "./app.js", "fake-vue": "./vendor/fake-vue@0.0.1/old.js" }),
@@ -271,7 +296,10 @@ describe("updating versions in referenced files", () => {
   const plans = [plan("vue", "3.5.0"), plan("@s/css", "2.0.0")];
 
   it("replaces outdated versions", () => {
-    assert.equal(rewriteVersions("vendor/vue@3.4.0/a.js", "vendor", plans), "vendor/vue@3.5.0/a.js");
+    assert.equal(
+      rewriteVersions("vendor/vue@3.4.0/a.js", "vendor", plans),
+      "vendor/vue@3.5.0/a.js",
+    );
   });
 
   it("leaves packages with similar names alone", () => {
@@ -280,12 +308,18 @@ describe("updating versions in referenced files", () => {
   });
 
   it("handles scoped packages", () => {
-    assert.equal(rewriteVersions('"vendor/@s/css@1/x.css"', "vendor", plans), '"vendor/@s/css@2.0.0/x.css"');
+    assert.equal(
+      rewriteVersions('"vendor/@s/css@1/x.css"', "vendor", plans),
+      '"vendor/@s/css@2.0.0/x.css"',
+    );
   });
 
   it("handles relative paths", () => {
     const text = "../vendor/vue@1/a.js ./vendor/vue@1/a.js";
-    assert.equal(rewriteVersions(text, "vendor", plans), "../vendor/vue@3.5.0/a.js ./vendor/vue@3.5.0/a.js");
+    assert.equal(
+      rewriteVersions(text, "vendor", plans),
+      "../vendor/vue@3.5.0/a.js ./vendor/vue@3.5.0/a.js",
+    );
   });
 
   it("leaves folders with similar names alone", () => {
@@ -309,7 +343,11 @@ describe("updating the import map", () => {
   });
 
   it("keeps your own entries and removes outdated vendored ones", () => {
-    const before = html({ app: "./app.js", gone: "./vendor/gone@1/x.js", vue: "./vendor/vue@1/x.js" });
+    const before = html({
+      app: "./app.js",
+      gone: "./vendor/gone@1/x.js",
+      vue: "./vendor/vue@1/x.js",
+    });
     assert.deepEqual(Object.keys(imports(updateImportMap(before, "vendor", plans))), [
       "app",
       "@vue/reactivity",
@@ -323,11 +361,17 @@ describe("updating the import map", () => {
   });
 
   it("points to the vendor folder relative to the page", () => {
-    assert.equal(imports(updateImportMap(html(), "../vendor", plans)).vue, "../vendor/vue@3.5.0/dist/vue.js");
+    assert.equal(
+      imports(updateImportMap(html(), "../vendor", plans)).vue,
+      "../vendor/vue@3.5.0/dist/vue.js",
+    );
   });
 
   it("keeps the indentation of the page", () => {
-    assert.match(updateImportMap(html(), "vendor", plans), /\n    <script type="importmap">\n      \{\n        "imports"/);
+    assert.match(
+      updateImportMap(html(), "vendor", plans),
+      /\n    <script type="importmap">\n      \{\n        "imports"/,
+    );
   });
 
   it("works with an empty import map", () => {
@@ -352,15 +396,23 @@ describe("peer dependencies", () => {
   });
 
   it("requires peers to be vendored as well", () => {
-    assert.throws(() => checkPeers(pkg({ peerDependencies: { vue: "*" } }), new Set()), MinipackError);
+    assert.throws(
+      () => checkPeers(pkg({ peerDependencies: { vue: "*" } }), new Set()),
+      MinipackError,
+    );
   });
 
   it("accepts peers that are vendored or provided", () => {
-    assert.doesNotThrow(() => checkPeers(pkg({ peerDependencies: { vue: "*" } }), new Set(["vue"])));
+    assert.doesNotThrow(() =>
+      checkPeers(pkg({ peerDependencies: { vue: "*" } }), new Set(["vue"])),
+    );
   });
 
   it("ignores optional peers", () => {
-    const manifest = { peerDependencies: { ts: "*" }, peerDependenciesMeta: { ts: { optional: true } } };
+    const manifest = {
+      peerDependencies: { ts: "*" },
+      peerDependenciesMeta: { ts: { optional: true } },
+    };
     assert.doesNotThrow(() => checkPeers(pkg(manifest), new Set()));
   });
 });
@@ -378,7 +430,9 @@ describe("checking imports in vendored files", () => {
   const mapped = new Set(["vue", "lib/"]);
 
   it("follows relative imports of existing files", () => {
-    assert.deepEqual(checkSpecifier(file, "./minipack.ts", mapped), { follow: path.join(repo, "minipack.ts") });
+    assert.deepEqual(checkSpecifier(file, "./minipack.ts", mapped), {
+      follow: path.join(repo, "minipack.ts"),
+    });
   });
 
   it("reports relative imports of missing files", () => {
@@ -449,7 +503,11 @@ for (const layout of layouts) {
       await setVersion(root, layout, fakeVue, "3.1.0");
 
       const { changes } = await run(root);
-      assert.deepEqual(changes, ["vendored fake-vue@3.1.0", "removed fake-vue@3.0.0", "updated index.html"]);
+      assert.deepEqual(changes, [
+        "vendored fake-vue@3.1.0",
+        "removed fake-vue@3.0.0",
+        "updated index.html",
+      ]);
       assert.ok(existsSync(path.join(root, "vendor/fake-vue@3.1.0/dist/browser.js")));
       assert.ok(!existsSync(path.join(root, "vendor/fake-vue@3.0.0")));
       assert.match(await read(root, "index.html"), /vendor\/fake-vue@3\.1\.0\//);
@@ -520,7 +578,10 @@ for (const layout of layouts) {
     });
 
     it("fails when a package is not installed", async () => {
-      const root = await createProject(layout, { packages: [], minipack: { packages: { missing: {} } } });
+      const root = await createProject(layout, {
+        packages: [],
+        minipack: { packages: { missing: {} } },
+      });
       await assert.rejects(run(root), /missing is not installed/);
     });
 
@@ -534,8 +595,15 @@ for (const layout of layouts) {
     });
 
     it("reports imports of files that weren't copied", async () => {
-      const lib = { name: "lib", version: "1.0.0", files: { "a.js": 'export * from "./b.js";\n', "b.js": "" } };
-      const root = await createProject(layout, { packages: [lib], minipack: { packages: { lib: "a.js" } } });
+      const lib = {
+        name: "lib",
+        version: "1.0.0",
+        files: { "a.js": 'export * from "./b.js";\n', "b.js": "" },
+      };
+      const root = await createProject(layout, {
+        packages: [lib],
+        minipack: { packages: { lib: "a.js" } },
+      });
 
       const { problems } = await run(root);
       assert.deepEqual(problems, ['vendor/lib@1.0.0/a.js: "./b.js" doesn\'t exist']);
@@ -557,7 +625,11 @@ for (const layout of layouts) {
     });
 
     it("accepts imports of names that another package provides", async () => {
-      const lib = { name: "lib", version: "1.0.0", files: { "index.js": 'import "@fake/reactivity";\n' } };
+      const lib = {
+        name: "lib",
+        version: "1.0.0",
+        files: { "index.js": 'import "@fake/reactivity";\n' },
+      };
       const root = await createProject(layout, {
         packages: [fakeVue, lib],
         minipack: { packages: { "fake-vue": fakeVueConfig, lib: {} } },
@@ -633,11 +705,16 @@ for (const layout of layouts) {
 
     it("rebuilds every bundle when the set of vendored packages changes", async () => {
       const project = bundleProject();
-      const root = await createProject(layout, { ...project, packages: [...project.packages, cssOnly] });
+      const root = await createProject(layout, {
+        ...project,
+        packages: [...project.packages, cssOnly],
+      });
       await run(root);
 
       const config = project.minipack as { packages: Record<string, unknown> };
-      await setConfig(root, { packages: { ...config.packages, "@scope/styles": { files: ["dist/*.css"] } } });
+      await setConfig(root, {
+        packages: { ...config.packages, "@scope/styles": { files: ["dist/*.css"] } },
+      });
 
       const { changes } = await run(root);
       assert.deepEqual(changes, ["vendored widget@4.0.0", "vendored @scope/styles@1.0.0"]);
@@ -701,15 +778,24 @@ describe("command line", () => {
 
   it("fails when vendored files have broken imports", async () => {
     const lib = { name: "lib", version: "1.0.0", files: { "index.js": 'import "nope";\n' } };
-    const root = await createProject("pnpm", { packages: [lib], minipack: { packages: { lib: {} } } });
+    const root = await createProject("pnpm", {
+      packages: [lib],
+      minipack: { packages: { lib: {} } },
+    });
     const result = cli(root);
 
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /✗ broken import in vendor\/lib@1\.0\.0\/index\.js: "nope" is not in the import map/);
+    assert.match(
+      result.stderr,
+      /✗ broken import in vendor\/lib@1\.0\.0\/index\.js: "nope" is not in the import map/,
+    );
   });
 
   it("explains errors without a stack trace", async () => {
-    const root = await createProject("pnpm", { packages: [], minipack: { packages: { missing: {} } } });
+    const root = await createProject("pnpm", {
+      packages: [],
+      minipack: { packages: { missing: {} } },
+    });
     const result = cli(root);
 
     assert.equal(result.status, 1);
