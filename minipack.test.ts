@@ -755,7 +755,8 @@ describe("bundling packages (edge cases)", () => {
 
 describe("command line", () => {
   function cli(root: string, args: string[] = []) {
-    return spawnSync(bin, args, { cwd: root, encoding: "utf8" });
+    const { FORCE_COLOR, ...env } = process.env;
+    return spawnSync(bin, args, { cwd: root, encoding: "utf8", env: { ...env, NO_COLOR: "1" } });
   }
 
   it("runs as an executable", async () => {
