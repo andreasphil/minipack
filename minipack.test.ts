@@ -230,6 +230,44 @@ function basicProject(): FakeProject {
 
 // Unit tests ---------------------------------------------
 
+describe("reading the config", () => {
+  async function configOf(minipack: unknown) {
+    const root = await fs.realpath(await fs.mkdtemp(path.join(tmpdir(), "minipack-test-")));
+    tempDirs.push(root);
+    await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ minipack }));
+    return loadConfig(root);
+  }
+
+  it("has no warnings for a valid config", async () => {
+    const config = await configOf({
+      out: "lib",
+      references: ["index.html"],
+      packages: { a: "index.js", b: { import: false, files: [], bundle: true, provides: [] } },
+    });
+
+    assert.deepEqual(config.warnings, []);
+  });
+
+  it("warns about unknown options", async () => {
+    const config = await configOf({
+      vue: { import: "vue.js" },
+      packages: { a: { import: "index.js", file: ["*.css"] } },
+    });
+
+    assert.deepEqual(config.warnings, [
+      'unknown option "vue" in minipack',
+      'unknown option "file" in minipack.packages["a"]',
+    ]);
+  });
+
+  it("warns when there are no packages", async () => {
+    assert.deepEqual((await configOf({})).warnings, ["no packages configured in minipack.packages"]);
+    assert.deepEqual((await configOf({ packages: {} })).warnings, [
+      "no packages configured in minipack.packages",
+    ]);
+  });
+});
+
 describe("finding a package's entry file", () => {
   it("uses an export given as a plain string", () => {
     assert.equal(defaultImport({ version: "1", exports: "./main.js" }), "./main.js");
@@ -790,6 +828,14 @@ describe("command line", () => {
       result.stderr,
       /✗ broken import in vendor\/lib@1\.0\.0\/index\.js: "nope" is not in the import map/,
     );
+  });
+
+  it("warns about unknown options without failing", async () => {
+    const root = await createProject("pnpm", { packages: [], minipack: { vue: {} } });
+    const result = cli(root);
+
+    assert.equal(result.status, 0);
+    assert.match(result.stderr, /△ unknown option "vue" in minipack/);
   });
 
   it("explains errors without a stack trace", async () => {

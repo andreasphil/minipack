@@ -39,6 +39,7 @@ export type Config = {
   out: string;
   references: string[];
   specs: PackageSpec[];
+  warnings: string[];
 };
 
 export type PackageJson = {
@@ -106,6 +107,8 @@ const IMPORT_CONDITIONS = ["browser", "production", "import", "module", "default
 const IMPORT_MAP = /(<script\s+type=["']importmap["'][^>]*>)([\s\S]*?)(<\/script>)/;
 const MANIFEST = "minipack.json";
 const JS_FILE = /\.m?js$/;
+const CONFIG_KEYS = ["out", "references", "packages"];
+const SPEC_KEYS = ["import", "files", "bundle", "provides"];
 
 export class MinipackError extends Error {}
 
@@ -143,6 +146,23 @@ export function normalizeSpec(name: string, spec: RawSpec): PackageSpec {
   };
 }
 
+function unknownKeys(obj: object, known: string[], where: string): string[] {
+  return Object.keys(obj)
+    .filter((key) => !known.includes(key))
+    .map((key) => `unknown option "${key}" in ${where}`);
+}
+
+function configWarnings(config: RawConfig): string[] {
+  const specs = Object.entries(config.packages ?? {});
+  const specWarnings = specs.flatMap(([name, spec]) =>
+    typeof spec === "object" ? unknownKeys(spec, SPEC_KEYS, `minipack.packages["${name}"]`) : [],
+  );
+
+  const emptyWarning = specs.length ? [] : ["no packages configured in minipack.packages"];
+
+  return [...unknownKeys(config, CONFIG_KEYS, "minipack"), ...specWarnings, ...emptyWarning];
+}
+
 export async function loadConfig(root: string): Promise<Config> {
   const pkg = await readJson<PackageJson>(path.join(root, "package.json"));
   const config = pkg.minipack ?? fail('no "minipack" field in package.json');
@@ -153,6 +173,7 @@ export async function loadConfig(root: string): Promise<Config> {
     out: toPosix(path.normalize(config.out ?? "vendor")),
     references: config.references ?? [],
     specs: specs.map(([name, spec]) => normalizeSpec(name, spec)),
+    warnings: configWarnings(config),
   };
 }
 
@@ -633,6 +654,10 @@ function printChange(line: string): void {
   console.log(` ${paint(color, marker)} ${verb} ${subject(rest.join(" "))}`);
 }
 
+function printWarning(message: string): void {
+  console.error(` ${paint("yellow", "△", process.stderr)} ${message}`);
+}
+
 function printError(message: string): void {
   console.error(` ${paint("red", "✗", process.stderr)} ${message}`);
 }
@@ -644,6 +669,7 @@ async function main(): Promise<void> {
   const config = await loadConfig(await fs.realpath(process.cwd()));
 
   banner(values.check ? "minipack --check" : "minipack");
+  config.warnings.forEach(printWarning);
   const { changes, problems } = await sync(config, { check: values.check, log: printChange });
 
   if (!changes.length) console.log(` ${paint("green", "✓")} everything up to date`);
