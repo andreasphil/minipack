@@ -12,13 +12,13 @@
 
 Minipack needs [Node](https://nodejs.org/) 26 or newer. For bundling, add [esbuild](https://esbuild.github.io/) to your project's `devDependencies`.
 
-Minipack is a single TypeScript file. Node doesn't run TypeScript from inside `node_modules`, so link a local clone:
+With a package manager:
 
 ```sh
-pnpm install --save-dev link:path/to/minipack
+pnpm install --save-dev github:andreasphil/minipack#<tag>
 ```
 
-Alternatively, copy [minipack.ts](./minipack.ts) into your project and run `./minipack.ts` instead of `minipack`.
+Alternatively, copy [dist/minipack.js](./dist/minipack.js) into your project and run `./minipack.js` instead of `minipack`.
 
 ## How it works
 
@@ -77,6 +77,7 @@ Tools: [Node](https://nodejs.org/) ∙ [TypeScript](https://www.typescriptlang.o
 ```sh
 node --run typecheck  # type check
 node --run test       # run tests
+node --run build      # build dist/minipack.js
 node --run test:e2e   # vendor the example project and check the result
 ```
 

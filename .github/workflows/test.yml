@@ -16,5 +16,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm build && git diff --exit-code dist/
       - run: pnpm test
       - run: pnpm test:e2e

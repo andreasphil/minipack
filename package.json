@@ -3,15 +3,22 @@
   "version": "0.7.0",
   "description": "Vendor npm packages for apps without build tools",
   "license": "MIT",
+  "author": "Andreas Philippi",
+  "repository": "https://github.com/andreasphil/minipack",
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "packageManager": "pnpm@12.21.0",
   "bin": {
-    "minipack": "./minipack.ts"
+    "minipack": "./dist/minipack.js"
   },
   "engines": {
     "node": ">=26"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "preversion": "node --run build && git add dist/",
     "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning --test minipack.test.ts",
     "test:e2e": "cd example && pnpm install --frozen-lockfile && pnpm exec minipack --check && tsc -p .",
     "typecheck": "tsc -p ."
